@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RyuCap
+Comment=Fast, lightweight native Rust screenshot, annotation, and cloud upload tool
+Exec=/usr/bin/ryucap
+Terminal=false
+Categories=Utility;Graphics;
+StartupNotify=false
