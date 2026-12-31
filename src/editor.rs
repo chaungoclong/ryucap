@@ -861,6 +861,7 @@ pub fn run_editor(
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("RyuCap Editor")
+            .with_icon(Arc::new(crate::tray::app_window_icon()))
             .with_inner_size(Vec2::new(win_w, win_h)),
         ..Default::default()
     };

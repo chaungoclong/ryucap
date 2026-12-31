@@ -20,6 +20,7 @@ use ryucap::hotkey::{HotkeyAction, HotkeyController};
 use ryucap::overlay::{self, OverlayResult};
 use ryucap::secrets::{KeyringSecretStore, SecretStore};
 use ryucap::settings_ui;
+use ryucap::single_instance::SingleInstanceGuard;
 use ryucap::tray::{TrayAction, TrayController};
 use ryucap::upload_queue::{self, UploadJob};
 
@@ -321,6 +322,27 @@ fn main() -> ExitCode {
         }
         _ => {}
     }
+
+    let lock_path = history_path
+        .parent()
+        .map(|p| p.join("ryucap.lock"))
+        .unwrap_or_else(|| PathBuf::from("ryucap.lock"));
+    let _instance_guard = match SingleInstanceGuard::acquire(&lock_path) {
+        Ok(Some(guard)) => guard,
+        Ok(None) => {
+            info!("RyuCap is already running in system tray; exiting duplicate instance");
+            return ExitCode::SUCCESS;
+        }
+        Err(err) => {
+            warn!("could not acquire single-instance lock: {err}");
+            #[cfg(target_os = "windows")]
+            show_windows_error(
+                "RyuCap Error",
+                &format!("Failed to acquire single-instance lock:\n{err}"),
+            );
+            return ExitCode::FAILURE;
+        }
+    };
 
     #[cfg(target_os = "linux")]
     if let Err(err) = gtk::init() {

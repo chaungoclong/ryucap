@@ -353,6 +353,7 @@ pub fn run_gallery_window(history_path: PathBuf, theme: ThemeMode) -> Result<(),
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("RyuCap History")
+            .with_icon(std::sync::Arc::new(crate::tray::app_window_icon()))
             .with_inner_size(Vec2::new(820.0, 580.0)),
         ..Default::default()
     };

@@ -1,10 +1,11 @@
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=assets/ryucap.manifest");
     println!("cargo:rerun-if-changed=assets/ryucap.rc");
+    println!("cargo:rerun-if-changed=assets/icons/ryucap.ico");
 
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if target_os != "windows" {
@@ -25,11 +26,19 @@ fn main() {
         println!("cargo:rustc-link-arg={}", obj_path.display());
     } else if target_env == "msvc" {
         if cfg!(target_os = "windows") {
-            println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
-            println!(
-                "cargo:rustc-link-arg=/MANIFESTINPUT:{}",
-                manifest_path.display()
-            );
+            let res_path = out_dir.join("ryucap.res");
+            if compile_rc_with_msvc_rc(&assets_dir, &rc_path, &res_path) {
+                println!("cargo:rustc-link-arg={}", res_path.display());
+            } else {
+                println!(
+                    "cargo:warning=rc.exe not found; embedding manifest without EXE icon resource"
+                );
+                println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+                println!(
+                    "cargo:rustc-link-arg=/MANIFESTINPUT:{}",
+                    manifest_path.display()
+                );
+            }
         } else {
             // Cross-compiling MSVC from Linux/macOS (e.g. cargo-xwin + lld-link):
             // compile `.rc` into a `.res` file so lld-link embeds `.rsrc` without `mt.exe`.
@@ -40,12 +49,19 @@ fn main() {
     }
 }
 
-fn compile_rc_with_windres(
-    assets_dir: &PathBuf,
-    rc_path: &PathBuf,
-    format: &str,
-    out_path: &PathBuf,
-) {
+fn compile_rc_with_msvc_rc(assets_dir: &Path, rc_path: &Path, out_path: &Path) -> bool {
+    let status = Command::new("rc.exe")
+        .arg("/nologo")
+        .arg("/i")
+        .arg(assets_dir)
+        .arg("/fo")
+        .arg(out_path)
+        .arg(rc_path)
+        .status();
+    matches!(status, Ok(s) if s.success())
+}
+
+fn compile_rc_with_windres(assets_dir: &Path, rc_path: &Path, format: &str, out_path: &Path) {
     let windres_candidates = ["x86_64-w64-mingw32-windres", "windres"];
     let mut last_err = String::new();
 
@@ -67,5 +83,5 @@ fn compile_rc_with_windres(
         }
     }
 
-    panic!("failed to compile Windows manifest resource: {last_err}");
+    panic!("failed to compile Windows resource: {last_err}");
 }

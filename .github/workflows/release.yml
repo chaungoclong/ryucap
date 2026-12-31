@@ -88,7 +88,7 @@ jobs:
           TAG: ${{ needs.meta.outputs.tag }}
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
-          mkdir -p out stage-tar stage-deb/DEBIAN stage-deb/usr/bin stage-deb/usr/share/applications
+          mkdir -p out stage-tar stage-deb/DEBIAN stage-deb/usr/bin stage-deb/usr/share/applications stage-deb/usr/share/icons/hicolor/256x256/apps
           BIN="target/x86_64-unknown-linux-gnu/release/ryucap"
 
           cp "$BIN" stage-tar/ryucap
@@ -98,6 +98,7 @@ jobs:
           cp "$BIN" stage-deb/usr/bin/ryucap
           chmod 755 stage-deb/usr/bin/ryucap
           cp packaging/linux/ryucap.desktop stage-deb/usr/share/applications/ryucap.desktop
+          cp assets/icons/ryucap.png stage-deb/usr/share/icons/hicolor/256x256/apps/ryucap.png
           cat > stage-deb/DEBIAN/control <<EOF
           Package: ryucap
           Version: ${VERSION}
@@ -128,6 +129,9 @@ jobs:
           targets: x86_64-pc-windows-msvc
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Setup MSVC developer command prompt (for rc.exe)
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Build standalone MSVC release binary
         env:

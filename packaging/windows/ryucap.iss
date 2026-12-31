@@ -26,6 +26,8 @@ OutputBaseFilename={#OutputBaseFilename}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\..\assets\icons\ryucap.ico
+UninstallDisplayIcon={app}\ryucap.exe
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 

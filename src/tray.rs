@@ -77,6 +77,16 @@ pub fn generate_tray_icon_rgba(size: u32) -> Vec<u8> {
     buf
 }
 
+/// Returns the app icon suitable for `egui::ViewportBuilder::with_icon`.
+pub fn app_window_icon() -> eframe::egui::IconData {
+    let size = 64;
+    eframe::egui::IconData {
+        rgba: generate_tray_icon_rgba(size),
+        width: size,
+        height: size,
+    }
+}
+
 pub struct TrayController {
     _tray_icon: TrayIcon,
     menu_actions: HashMap<MenuId, TrayAction>,

@@ -949,6 +949,7 @@ pub fn run_settings_window(
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("RyuCap Settings")
+            .with_icon(Arc::new(crate::tray::app_window_icon()))
             .with_inner_size(Vec2::new(760.0, 520.0)),
         ..Default::default()
     };
